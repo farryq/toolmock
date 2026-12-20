@@ -11,7 +11,7 @@ function argVal(args: string[], flag: string): string | undefined {
 function main(): void {
   const args = process.argv.slice(2);
   if (args.includes("-h") || args.includes("--help")) {
-    console.log(`toolmock v0.3.0 — Local mock MCP stdio server runner for deterministic AI agent tests
+    console.log(`toolmock v0.4.0 — Local mock MCP stdio server runner for deterministic AI agent tests
 
 Usage:
   toolmock <manifest.json> [--latency-ms 0] [--error-rate 0] [--strict-args] [--log requests.jsonl]

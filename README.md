@@ -22,6 +22,21 @@ npx @farryq/toolmock toolmock.json --error-rate 0.1 --strict-args --log requests
 npx @farryq/mcpbench --cmd "npx -y @farryq/toolmock --demo"
 ```
 
+## GitHub Actions
+
+```yaml
+- uses: farryq/toolmock@v0.4.0
+  with:
+    manifest: toolmock.json
+    strict-args: "true"
+```
+
+## Related Tools
+
+- [`@farryq/mcpdiff`](https://github.com/farryq/mcpdiff) — MCP tools/list snapshot diff & rug-pull detector
+- [`@farryq/toolbudget`](https://github.com/farryq/toolbudget) — MCP tool-count & schema token budget gate
+- [`@farryq/mcpsync`](https://github.com/farryq/mcpsync) — Cross-client MCP config converter & sync CLI
+
 ## License
 
 MIT © farryq

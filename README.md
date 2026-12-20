@@ -15,8 +15,8 @@ npx @farryq/toolmock init --out toolmock.json
 # Run as a stdio MCP server (drop-in for Claude Code, Cursor & mcpbench)
 npx @farryq/toolmock toolmock.json --latency-ms 20
 
-# Inject chaos faults (JSON-RPC -32099) & record JSONL request logs in CI
-npx @farryq/toolmock toolmock.json --error-rate 0.1 --log requests.jsonl
+# Inject chaos faults (JSON-RPC -32099), enforce required args & record JSONL request logs in CI
+npx @farryq/toolmock toolmock.json --error-rate 0.1 --strict-args --log requests.jsonl
 
 # Benchmark your mock with @farryq/mcpbench
 npx @farryq/mcpbench --cmd "npx -y @farryq/toolmock --demo"

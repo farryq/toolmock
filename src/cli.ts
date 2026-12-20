@@ -11,12 +11,12 @@ function argVal(args: string[], flag: string): string | undefined {
 function main(): void {
   const args = process.argv.slice(2);
   if (args.includes("-h") || args.includes("--help")) {
-    console.log(`toolmock v0.2.0 — Local mock MCP stdio server runner for deterministic AI agent tests
+    console.log(`toolmock v0.3.0 — Local mock MCP stdio server runner for deterministic AI agent tests
 
 Usage:
-  toolmock <manifest.json> [--latency-ms 0] [--error-rate 0] [--log requests.jsonl]
+  toolmock <manifest.json> [--latency-ms 0] [--error-rate 0] [--strict-args] [--log requests.jsonl]
   toolmock init [--out toolmock.json]
-  toolmock --demo [--latency-ms 0] [--error-rate 0] [--log requests.jsonl]`);
+  toolmock --demo [--latency-ms 0] [--error-rate 0] [--strict-args] [--log requests.jsonl]`);
     return;
   }
 
@@ -33,6 +33,7 @@ Usage:
   const globalLatencyMs = latRaw && Number.isFinite(Number(latRaw)) ? Number(latRaw) : 0;
   const errRaw = argVal(args, "--error-rate");
   const errorRate = errRaw && Number.isFinite(Number(errRaw)) ? Number(errRaw) : 0;
+  const strictArgs = args.includes("--strict-args");
   const logPath = argVal(args, "--log");
   if (logPath) {
     fs.mkdirSync(path.dirname(path.resolve(logPath)), { recursive: true });
@@ -66,7 +67,7 @@ Usage:
     if (logPath) {
       fs.appendFileSync(path.resolve(logPath), JSON.stringify({ ts: new Date().toISOString(), method: req.method, params: req.params }) + "\n", "utf8");
     }
-    const { response, delayMs } = handleJsonRpcMessage(req, manifest, { globalLatencyMs, errorRate });
+    const { response, delayMs } = handleJsonRpcMessage(req, manifest, { globalLatencyMs, errorRate, strictArgs });
     if (!response) return;
     const emit = () => process.stdout.write(JSON.stringify(response) + "\n");
     if (delayMs > 0) setTimeout(emit, delayMs);

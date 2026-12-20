@@ -50,7 +50,7 @@ export function interpolateTemplate(value: unknown, args: Record<string, unknown
 export function handleJsonRpcMessage(
   req: JsonRpcRequest,
   manifest: ToolMockManifest,
-  options: { globalLatencyMs?: number } = {}
+  options: { globalLatencyMs?: number; errorRate?: number; random?: () => number } = {}
 ): { response: JsonRpcResponse | null; delayMs: number } {
   if (req.id === undefined) {
     return { response: null, delayMs: 0 };
@@ -103,6 +103,14 @@ export function handleJsonRpcMessage(
       };
     }
     const delayMs = tool.latencyMs ?? options.globalLatencyMs ?? 0;
+    const rate = Math.max(0, Math.min(1, options.errorRate ?? 0));
+    const rng = options.random ?? Math.random;
+    if (rate > 0 && rng() < rate) {
+      return {
+        delayMs,
+        response: { jsonrpc: "2.0", id, error: { code: -32099, message: `Chaos fault injected for tool "${toolName}"` } },
+      };
+    }
     if (tool.error) {
       return {
         delayMs,

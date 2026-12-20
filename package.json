@@ -1,6 +1,6 @@
 {
   "name": "@farryq/toolmock",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency local mock MCP stdio server runner — serve deterministic JSON-RPC 2.0 tool responses, template interpolation, latency & chaos error simulation from a JSON manifest in CI.",
   "type": "module",
   "license": "MIT",

@@ -11,12 +11,12 @@ function argVal(args: string[], flag: string): string | undefined {
 function main(): void {
   const args = process.argv.slice(2);
   if (args.includes("-h") || args.includes("--help")) {
-    console.log(`toolmock v0.1.0 — Local mock MCP stdio server runner for deterministic AI agent tests
+    console.log(`toolmock v0.2.0 — Local mock MCP stdio server runner for deterministic AI agent tests
 
 Usage:
-  toolmock <manifest.json> [--latency-ms 0]
+  toolmock <manifest.json> [--latency-ms 0] [--error-rate 0] [--log requests.jsonl]
   toolmock init [--out toolmock.json]
-  toolmock --demo`);
+  toolmock --demo [--latency-ms 0] [--error-rate 0] [--log requests.jsonl]`);
     return;
   }
 
@@ -31,12 +31,18 @@ Usage:
 
   const latRaw = argVal(args, "--latency-ms");
   const globalLatencyMs = latRaw && Number.isFinite(Number(latRaw)) ? Number(latRaw) : 0;
+  const errRaw = argVal(args, "--error-rate");
+  const errorRate = errRaw && Number.isFinite(Number(errRaw)) ? Number(errRaw) : 0;
+  const logPath = argVal(args, "--log");
+  if (logPath) {
+    fs.mkdirSync(path.dirname(path.resolve(logPath)), { recursive: true });
+  }
 
   let manifest: ToolMockManifest;
   if (args.includes("--demo")) {
     manifest = buildDemoManifest();
   } else {
-    const flagsWithValues = new Set(["--latency-ms", "--out"]);
+    const flagsWithValues = new Set(["--latency-ms", "--error-rate", "--log", "--out"]);
     const fileArg = args.find((a, i) => !a.startsWith("-") && !flagsWithValues.has(args[i - 1] ?? ""));
     if (!fileArg) {
       console.error("Error: provide <manifest.json>, `init`, or --demo");
@@ -57,7 +63,10 @@ Usage:
       process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }) + "\n");
       return;
     }
-    const { response, delayMs } = handleJsonRpcMessage(req, manifest, { globalLatencyMs });
+    if (logPath) {
+      fs.appendFileSync(path.resolve(logPath), JSON.stringify({ ts: new Date().toISOString(), method: req.method, params: req.params }) + "\n", "utf8");
+    }
+    const { response, delayMs } = handleJsonRpcMessage(req, manifest, { globalLatencyMs, errorRate });
     if (!response) return;
     const emit = () => process.stdout.write(JSON.stringify(response) + "\n");
     if (delayMs > 0) setTimeout(emit, delayMs);
